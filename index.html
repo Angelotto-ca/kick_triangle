@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>平方求和公式的“踢三角”无字证明（交互演示）</title>
+
+  <!-- 1. 引入 Reveal.js 与 KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <!-- 2. 白蓝色科技风样式表 -->
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --grid-dot: #cbd5e1;
+      --card-glass: rgba(255, 255, 255, 0.90);
+      --border-subtle: rgba(148, 163, 184, 0.34);
+      --cobalt-primary: #2563eb;
+      --cyan-tech: #0284c7;
+      --indigo-deep: #1e40af;
+      --emerald-valid: #059669;
+      --coral-accent: #e11d48;
+      --amber-warm: #d97706;
+      --ink-dark: #0f172a;
+      --ink-muted: #475569;
+    }
+
+    body, .reveal {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.09) 0%, transparent 45%),
+        radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink-dark);
+    }
+
+    .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+      color: var(--ink-dark);
+      text-transform: none;
+      letter-spacing: -0.3px;
+      font-weight: 700;
+    }
+
+    .reveal .slide-number {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--cobalt-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 600;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.37em;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cobalt-primary);
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    /* ==================== 第 1 页 & 第 2 页通用沙盘双栏布局 ==================== */
+    .sandbox-layout {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-top: 8px;
+    }
+
+    .canvas-stage-card {
+      background: #ffffff;
+      border: 1.5px solid rgba(37, 99, 235, 0.28);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .stage-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .n-selector-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.38em;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .n-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.95em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .n-btn:hover {
+      border-color: var(--cobalt-primary);
+      color: var(--cobalt-primary);
+    }
+
+    .n-btn.active {
+      background: var(--cobalt-primary);
+      border-color: var(--cobalt-primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    canvas.stage-canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: radial-gradient(circle at center, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .step-controls-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .step-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.35em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .step-btn:hover {
+      border-color: var(--cobalt-primary);
+      color: var(--cobalt-primary);
+    }
+
+    .step-btn.active {
+      background: linear-gradient(135deg, var(--cobalt-primary), var(--cyan-tech));
+      border-color: var(--cobalt-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    /* 右侧实时解说与推导遥测面板 */
+    .telemetry-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      text-align: left;
+    }
+
+    .explain-card {
+      background: var(--card-glass);
+      backdrop-filter: blur(10px);
+      border-left: 4px solid var(--cobalt-primary);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 17px;
+      font-size: 0.40em;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      box-shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.05);
+    }
+
+    .explain-card strong {
+      color: var(--ink-dark);
+    }
+
+    .math-card {
+      background: linear-gradient(155deg, #eff6ff, #ffffff);
+      border: 1.5px solid rgba(37, 99, 235, 0.38);
+      border-radius: 14px;
+      padding: 14px 17px;
+      font-size: 0.40em;
+      line-height: 1.62;
+      color: var(--ink-dark);
+      box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.12);
+    }
+
+    .auto-play-btn {
+      background: linear-gradient(135deg, var(--emerald-valid), #10b981);
+      border: none;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.39em;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .auto-play-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 第 2 页专属：一般 n 阶大三角公式推导高亮框 */
+    .final-formula-banner {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 0.44em;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+      transition: all 0.3s ease;
+    }
+
+    .toggle-coord-btn {
+      background: #eff6ff;
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      color: var(--cobalt-primary);
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-size: 0.34em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toggle-coord-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ==================== 第 1 页：具体阶数 n 的“踢三角”交互沙盘 ==================== -->
+      <section id="slide-1">
+        <div style="text-align: left;">
+          <div class="section-pill">Interactive Simulator · 具体阶数演练</div>
+          <h2 style="font-size: 0.98em; margin-bottom: 2px;">可视化演练：调节阶数 $n$ 并逐步观察“踢三角”叠加奇迹</h2>
+        </div>
+
+        <div class="sandbox-layout">
+          <!-- 左侧：动态交互画布与步骤控制按钮 -->
+          <div class="canvas-stage-card">
+            <div class="stage-top-bar">
+              <div class="n-selector-group">
+                <span>选择三角形阶数 $n$：</span>
+                <button class="n-btn" onclick="setTriangleN(2, this)">n = 2</button>
+                <button class="n-btn active" onclick="setTriangleN(3, this)">n = 3</button>
+                <button class="n-btn" onclick="setTriangleN(4, this)">n = 4</button>
+                <button class="n-btn" onclick="setTriangleN(5, this)">n = 5</button>
+              </div>
+              <span id="hover-node-tip" style="font-size: 0.34em; color: var(--cobalt-primary); font-weight: 700;">
+                💡 鼠标悬停圆点可查看局部算式
+              </span>
+            </div>
+
+            <canvas id="kick-canvas" class="stage-canvas" width="660" height="375"></canvas>
+
+            <div class="step-controls-bar">
+              <button class="step-btn active" id="btn-step-0" onclick="setKickStep(0)">① 初始排阵 S</button>
+              <button class="step-btn" id="btn-step-1" onclick="setKickStep(1)">② 右踢一脚 (CW 120°)</button>
+              <button class="step-btn" id="btn-step-2" onclick="setKickStep(2)">③ 左踢一脚 (CCW 120°)</button>
+              <button class="step-btn" id="btn-step-3" onclick="setKickStep(3)">④ 三合一叠罗汉 (3S)</button>
+            </div>
+          </div>
+
+          <!-- 右侧：实时步骤讲解与数值计算器 -->
+          <div class="telemetry-col">
+            <div class="explain-card" id="p1-step-explain">
+              <!-- 由 JS 动态填充 -->
+            </div>
+
+            <div class="math-card" id="p1-live-math">
+              <!-- 由 JS 实时计算当前 n 下的数值结果 -->
+            </div>
+
+            <button class="auto-play-btn" onclick="playFullKickAnimation()">
+              ▶ 一键连续播放“踢三角”全过程动画
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 2 页：一般 n 阶大三角形“踢三角”严格推导 ==================== -->
+      <section id="slide-2">
+        <div style="text-align: left;">
+          <div class="section-pill">General Proof · 任意正整数 n 的一般化推导</div>
+          <h2 style="font-size: 0.98em; margin-bottom: 2px;">一般化构造：对任意 $n$ 阶大三角形“踢三角”导出平方求和公式</h2>
+        </div>
+
+        <div class="sandbox-layout">
+          <!-- 左侧：尖顶为 1、底层为 n 个 n 的大三角形动态演示舞台 -->
+          <div class="canvas-stage-card">
+            <div class="stage-top-bar">
+              <span style="font-size: 0.37em; font-weight: 700; color: var(--ink-dark);">
+                符号化大三角：尖顶为 $1$，第 $2$ 层 $2,2$，…，底层 $n$ 个 $n$
+              </span>
+              <button class="toggle-coord-btn active" id="btn-toggle-rc" onclick="toggleHighlightRC()">
+                🎯 追踪任意格 $(r, c)$
+              </button>
+            </div>
+
+            <canvas id="general-kick-canvas" class="stage-canvas" width="660" height="375"></canvas>
+
+            <div class="step-controls-bar">
+              <button class="step-btn active" id="g-btn-step-0" onclick="setGenStep(0)">① 构造 n 阶大三角 S</button>
+              <button class="step-btn" id="g-btn-step-1" onclick="setGenStep(1)">② 右踢 · 顺时针 120°</button>
+              <button class="step-btn" id="g-btn-step-2" onclick="setGenStep(2)">③ 左踢 · 逆时针 120°</button>
+              <button class="step-btn" id="g-btn-step-3" onclick="setGenStep(3)">④ 三合一叠罗汉 3S</button>
+            </div>
+          </div>
+
+          <!-- 右侧：一般化代数推导全过程 -->
+          <div class="telemetry-col">
+            <div class="explain-card" id="p2-gen-explain">
+              <!-- 由 JS 随步骤动态更新 -->
+            </div>
+
+            <div class="math-card" id="p2-gen-derivation">
+              <!-- 完整一般化代数推导面板 -->
+            </div>
+
+            <div class="final-formula-banner" id="p2-final-banner">
+              $$S = \sum_{i=1}^{n} i^2 = 1^2 + 2^2 + \dots + n^2 = \frac{n(n+1)(2n+1)}{6}$$
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      width: 1280,
+      height: 720,
+      margin: 0.07,
+      hash: true,
+      slideNumber: true,
+      transition: 'slide'
+    });
+
+    // =========================================================================
+    // 第 1 页：具体阶数 n ∈ {2, 3, 4, 5} 的踢三角交互沙盘
+    // =========================================================================
+    (function initKickTriangleSandbox() {
+      const canvas = document.getElementById('kick-canvas');
+      const explainBox = document.getElementById('p1-step-explain');
+      const mathBox = document.getElementById('p1-live-math');
+      const hoverTip = document.getElementById('hover-node-tip');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let N = 3;
+      let currentStep = 0;
+      let animProgress = 1;
+      let animFrameId = null;
+      let autoTimer = null;
+      let hoveredNode = null;
+
+      const val1 = (r, c, n) => r;
+      const val2 = (r, c, n) => n - c + 1;
+      const val3 = (r, c, n) => n - r + c;
+
+      function getLocalOffset(r, c, n, spacing) {
+        const totalH = (n - 1) * spacing * 0.866;
+        const x = (c - (r + 1) / 2) * spacing;
+        const y = (r - 1) * spacing * 0.866 - totalH * 0.55;
+        return { x, y };
+      }
+
+      function updateTextPanels() {
+        const constSum = 2 * N + 1;
+        const count = (N * (N + 1)) / 2;
+        const total3S = count * constSum;
+        const finalS = total3S / 3;
+
+        const stepDescriptions = {
+          0: `
+            <div style="color:var(--cobalt-primary); font-weight:700; font-size:1.06em; margin-bottom:6px;">
+              ① 初始排阵：构建“数字金字塔”（三角 ①）
+            </div>
+            将 $1^2$ 写成 $1$ 个 $1$，第 $r$ 行放入 $r$ 个数字 $r$（直至第 ${N} 行放入 ${N} 个 ${N}）。<br>
+            • <strong>视觉特征：</strong>数字越往下越大，整体呈“上尖下重”的阶梯分布，所有数字之和即为所求 $S$。
+          `,
+          1: `
+            <div style="color:var(--cyan-tech); font-weight:700; font-size:1.06em; margin-bottom:6px;">
+              ② 右踢一脚：顺时针旋转 $120^\\circ$（生成三角 ②）
+            </div>
+            想象从左侧踢它一脚，三角形顺时针翻转 $120^\\circ$：原本在<strong>左下角的 ${N}</strong> 翻到了最顶端，原本顶端的 <strong>1</strong> 落到了右下角。<br>
+            • 三角 ② 内部数字总和依然严格等于 $S$。
+          `,
+          2: `
+            <div style="color:var(--indigo-deep); font-weight:700; font-size:1.06em; margin-bottom:6px;">
+              ③ 左踢一脚：逆时针旋转 $120^\\circ$（生成三角 ③）
+            </div>
+            再从右侧反方向踢一脚，让原三角形逆时针旋转 $120^\\circ$：原本在<strong>右下角的 ${N}</strong> 翻到了最顶端，原本顶端的 <strong>1</strong> 落到了左下角。<br>
+            • 至此我们集齐了三个完全全等的三角形，总和为 $3S$。
+          `,
+          3: `
+            <div style="color:var(--emerald-valid); font-weight:700; font-size:1.06em; margin-bottom:6px;">
+              ④ 三合一叠罗汉：所有位置奇迹般拉平为 ${constSum}！
+            </div>
+            将三角 ①、②、③ 对应位置叠加相加：<br>
+            • 顶端：$1 + ${N} + ${N} = \\mathbf{${constSum}}$；左下角：$${N} + ${N} + 1 = \\mathbf{${constSum}}$；<br>
+            • <strong>全部 ${count} 个位置无一例外全变成 ${constSum}</strong>，彻底完成“削峰填谷”！
+          `
+        };
+
+        explainBox.innerHTML = stepDescriptions[currentStep];
+        explainBox.style.borderLeftColor = currentStep === 3 ? 'var(--emerald-valid)' : 'var(--cobalt-primary)';
+
+        mathBox.innerHTML = `
+          <div style="color:var(--cobalt-primary); font-weight:700; margin-bottom:4px;">
+            📊 当前阶数 $n = ${N}$ 实时验算看板：
+          </div>
+          • <strong>网格总个数：</strong>$1 + 2 + \\dots + ${N} = \\frac{${N}\\times${N + 1}}{2} = \\mathbf{${count}}$ 个<br>
+          • <strong>叠罗汉后单格常数：</strong>$2n + 1 = 2(${N}) + 1 = \\mathbf{${constSum}}$<br>
+          • <strong>三倍总和 $3S$：</strong>$${count} \\times ${constSum} = \\mathbf{${total3S}}$<br>
+          <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(37,99,235,0.28); color:var(--emerald-valid); font-weight:700;">
+            $\\Rightarrow S = \\sum_{i=1}^{${N}} i^2 = \\frac{${total3S}}{3} = \\mathbf{${finalS}}$
+          </div>
+        `;
+
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(explainBox, { delimiters: [{ left: '$', right: '$', display: false }] });
+          renderMathInElement(mathBox, { delimiters: [{ left: '$', right: '$', display: false }] });
+        }
+      }
+
+      function drawSingleTriangle(centerX, centerY, spacing, radius, n, type, alpha, isMerged) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const topPt = getLocalOffset(1, 1, n, spacing);
+        const blPt = getLocalOffset(n, 1, n, spacing);
+        const brPt = getLocalOffset(n, n, n, spacing);
+        const pad = radius + 12;
+
+        ctx.beginPath();
+        ctx.moveTo(centerX + topPt.x, centerY + topPt.y - pad);
+        ctx.lineTo(centerX + blPt.x - pad * 0.9, centerY + blPt.y + pad * 0.65);
+        ctx.lineTo(centerX + brPt.x + pad * 0.9, centerY + brPt.y + pad * 0.65);
+        ctx.closePath();
+
+        if (isMerged) {
+          ctx.fillStyle = 'rgba(5, 150, 105, 0.08)';
+          ctx.strokeStyle = 'rgba(5, 150, 105, 0.45)';
+        } else if (type === 1) {
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.06)';
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+        } else if (type === 2) {
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.06)';
+          ctx.strokeStyle = 'rgba(2, 132, 199, 0.35)';
+        } else {
+          ctx.fillStyle = 'rgba(79, 70, 229, 0.06)';
+          ctx.strokeStyle = 'rgba(79, 70, 229, 0.35)';
+        }
+        ctx.lineWidth = 1.8;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isMerged ? '#059669' : '#1e293b';
+        ctx.font = 'bold 12.5px sans-serif';
+        ctx.textAlign = 'center';
+        const labelMap = {
+          1: '三角 ①（原始金字塔）',
+          2: '三角 ②（顺时针转 120°）',
+          3: '三角 ③（逆时针转 120°）',
+          4: `三合一叠罗汉（全员恒为 ${2 * n + 1}）`
+        };
+        ctx.fillText(labelMap[isMerged ? 4 : type], centerX, centerY + brPt.y + pad * 0.65 + 22);
+
+        const hitList = [];
+        for (let r = 1; r <= n; r++) {
+          for (let c = 1; c <= r; c++) {
+            const loc = getLocalOffset(r, c, n, spacing);
+            const px = centerX + loc.x;
+            const py = centerY + loc.y;
+
+            let numVal = 0;
+            if (isMerged) numVal = 2 * n + 1;
+            else if (type === 1) numVal = val1(r, c, n);
+            else if (type === 2) numVal = val2(r, c, n);
+            else numVal = val3(r, c, n);
+
+            const isHovered = hoveredNode && hoveredNode.r === r && hoveredNode.c === c;
+
+            ctx.beginPath();
+            ctx.arc(px, py, isHovered ? radius + 2.5 : radius, 0, Math.PI * 2);
+
+            if (isMerged) {
+              ctx.fillStyle = isHovered ? '#047857' : '#059669';
+            } else {
+              const ratio = (numVal - 1) / Math.max(1, n - 1);
+              if (type === 1) ctx.fillStyle = `rgba(37, 99, 235, ${0.45 + 0.5 * ratio})`;
+              else if (type === 2) ctx.fillStyle = `rgba(2, 132, 199, ${0.45 + 0.5 * ratio})`;
+              else ctx.fillStyle = `rgba(79, 70, 229, ${0.45 + 0.5 * ratio})`;
+            }
+            ctx.fill();
+
+            if (isHovered) {
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = '#fbbf24';
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${radius > 16 ? 14 : 12}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(numVal), px, py + 0.5);
+
+            hitList.push({ r, c, px, py, radius });
+          }
+        }
+
+        ctx.restore();
+        return hitList;
+      }
+
+      let currentHitNodes = [];
+
+      function renderCanvas() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        currentHitNodes = [];
+
+        const spacing = N <= 3 ? 44 : (N === 4 ? 36 : 30);
+        const radius = N <= 3 ? 17 : (N === 4 ? 14.5 : 12.5);
+        const ease = 1 - Math.pow(1 - animProgress, 3);
+
+        if (currentStep === 0) {
+          const hits = drawSingleTriangle(W / 2, H / 2 - 6, spacing * 1.15, radius * 1.12, N, 1, 1, false);
+          currentHitNodes.push(...hits);
+        } else if (currentStep === 1) {
+          const h1 = drawSingleTriangle(W * 0.28, H / 2 - 6, spacing, radius, N, 1, 1, false);
+          const x2 = W * 0.28 + (W * 0.44) * ease;
+          const h2 = drawSingleTriangle(x2, H / 2 - 6, spacing, radius, N, 2, ease, false);
+          currentHitNodes.push(...h1, ...h2);
+        } else if (currentStep === 2) {
+          const sp3 = spacing * 0.88;
+          const rad3 = radius * 0.92;
+          const h1 = drawSingleTriangle(W * 0.18, H / 2 - 4, sp3, rad3, N, 1, 1, false);
+          const h2 = drawSingleTriangle(W * 0.50, H / 2 - 4, sp3, rad3, N, 2, 1, false);
+          const x3 = W * 0.50 + (W * 0.32) * ease;
+          const h3 = drawSingleTriangle(x3, H / 2 - 4, sp3, rad3, N, 3, ease, false);
+
+          ctx.fillStyle = '#2563eb';
+          ctx.font = 'bold 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('+', W * 0.34, H / 2);
+          if (ease > 0.4) ctx.fillText('+', W * 0.66, H / 2);
+
+          currentHitNodes.push(...h1, ...h2, ...h3);
+        } else if (currentStep === 3) {
+          if (ease < 0.98) {
+            const sp3 = spacing * 0.95;
+            const x1 = W * 0.18 + (W * 0.32) * ease;
+            const x3 = W * 0.82 - (W * 0.32) * ease;
+            drawSingleTriangle(x1, H / 2 - 6, sp3, radius, N, 1, 1 - ease * 0.5, false);
+            drawSingleTriangle(W * 0.50, H / 2 - 6, sp3, radius, N, 2, 1 - ease * 0.5, false);
+            drawSingleTriangle(x3, H / 2 - 6, sp3, radius, N, 3, 1 - ease * 0.5, false);
+          }
+          const mergedAlpha = ease < 0.5 ? 0 : (ease - 0.5) * 2;
+          const hMerged = drawSingleTriangle(W / 2, H / 2 - 6, spacing * 1.15, radius * 1.12, N, 4, mergedAlpha, true);
+          if (mergedAlpha > 0.5) currentHitNodes.push(...hMerged);
+        }
+      }
+
+      function startTransition() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animProgress = 0;
+        const start = performance.now();
+        const dur = 520;
+        function tick(now) {
+          animProgress = Math.min(1, (now - start) / dur);
+          renderCanvas();
+          if (animProgress < 1) animFrameId = requestAnimationFrame(tick);
+        }
+        animFrameId = requestAnimationFrame(tick);
+      }
+
+      window.setKickStep = function(step) {
+        currentStep = step;
+        [0, 1, 2, 3].forEach(i => {
+          const btn = document.getElementById(`btn-step-${i}`);
+          if (btn) btn.classList.toggle('active', i === step);
+        });
+        updateTextPanels();
+        startTransition();
+      };
+
+      window.setTriangleN = function(newN, btnEl) {
+        N = newN;
+        document.querySelectorAll('.n-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        hoveredNode = null;
+        updateTextPanels();
+        renderCanvas();
+      };
+
+      window.playFullKickAnimation = function() {
+        if (autoTimer) clearInterval(autoTimer);
+        let s = 0;
+        setKickStep(0);
+        autoTimer = setInterval(() => {
+          s++;
+          if (s <= 3) setKickStep(s);
+          else { clearInterval(autoTimer); autoTimer = null; }
+        }, 1250);
+      };
+
+      canvas.addEventListener('mousemove', e => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+        let found = null;
+        for (const node of currentHitNodes) {
+          if (Math.hypot(mx - node.px, my - node.py) <= node.radius + 3) {
+            found = node;
+            break;
+          }
+        }
+
+        if (found) {
+          if (!hoveredNode || hoveredNode.r !== found.r || hoveredNode.c !== found.c) {
+            hoveredNode = { r: found.r, c: found.c };
+            const a = val1(found.r, found.c, N);
+            const b = val2(found.r, found.c, N);
+            const cVal = val3(found.r, found.c, N);
+            hoverTip.textContent = `📍 第 ${found.r} 行第 ${found.c} 列：${a} + ${b} + ${cVal} = ${a + b + cVal}`;
+            renderCanvas();
+          }
+        } else if (hoveredNode) {
+          hoveredNode = null;
+          hoverTip.textContent = '💡 鼠标悬停圆点可查看局部算式';
+          renderCanvas();
+        }
+      });
+
+      updateTextPanels();
+      renderCanvas();
+    })();
+
+    // =========================================================================
+    // 第 2 页：一般 n 阶大三角形（尖顶为 1，底层为 n 个 n）“踢三角”证明沙盘
+    // =========================================================================
+    (function initGeneralNPushProof() {
+      const canvas = document.getElementById('general-kick-canvas');
+      const explainEl = document.getElementById('p2-gen-explain');
+      const derivEl = document.getElementById('p2-gen-derivation');
+      if (!canvas || !explainEl || !derivEl) return;
+      const ctx = canvas.getContext('2d');
+
+      let genStep = 0;       // 0: 大三角 S, 1: 右踢 CW 120°, 2: 左踢 CCW 120°, 3: 叠罗汉 3S
+      let highlightRC = true; // 是否高亮展示内部一般位置 (r, c)
+      let animProg = 1;
+      let animId = null;
+
+      // 构造 6 层符号化大三角形模板（代表任意 n 阶）：
+      // row 0: [1]
+      // row 1: [2, 2]
+      // row 2: [3, 3, 3]
+      // row 3: ['⋮', '⋮', '⋮', '⋮'] (省略层)
+      // row 4: [r, ..., r, ..., r] (一般第 r 层，高亮第 c 个)
+      // row 5: [n, n, '…', '…', n, n] (底层共 n 个 n)
+      const rowsMeta = [
+        { type: 'num', items: [ { t1: '1', t2: 'n', t3: 'n', isCorner: 'top' } ] },
+        { type: 'num', items: [
+          { t1: '2', t2: 'n', t3: 'n-1' },
+          { t1: '2', t2: 'n-1', t3: 'n' }
+        ]},
+        { type: 'num', items: [
+          { t1: '3', t2: 'n', t3: 'n-2' },
+          { t1: '3', t2: 'n-1', t3: 'n-1' },
+          { t1: '3', t2: 'n-2', t3: 'n' }
+        ]},
+        { type: 'dots', items: [
+          { t1: '⋮', t2: '⋮', t3: '⋮' },
+          { t1: '⋮', t2: '⋮', t3: '⋮' },
+          { t1: '⋮', t2: '⋮', t3: '⋮' },
+          { t1: '⋮', t2: '⋮', t3: '⋮' }
+        ]},
+        { type: 'num', items: [
+          { t1: 'r', t2: 'n', t3: 'n-r+1' },
+          { t1: '…', t2: '…', t3: '…', isEllipsis: true },
+          { t1: 'r', t2: 'n-c+1', t3: 'n-r+c', isTargetRC: true },
+          { t1: '…', t2: '…', t3: '…', isEllipsis: true },
+          { t1: 'r', t2: '1', t3: 'r' }
+        ]},
+        { type: 'num', items: [
+          { t1: 'n', t2: 'n', t3: '1', isCorner: 'bl' },
+          { t1: 'n', t2: 'n-1', t3: '2' },
+          { t1: '…', t2: '…', t3: '…', isEllipsis: true },
+          { t1: '…', t2: '…', t3: '…', isEllipsis: true },
+          { t1: 'n', t2: '2', t3: 'n-1' },
+          { t1: 'n', t2: '1', t3: 'n', isCorner: 'br' }
+        ]}
+      ];
+
+      function getSymbolOffset(rowIdx, colIdx, rowLen, spacing) {
+        const totalRows = rowsMeta.length;
+        const totalH = (totalRows - 1) * spacing * 0.88;
+        const x = (colIdx - (rowLen - 1) / 2) * spacing;
+        const y = rowIdx * spacing * 0.88 - totalH * 0.54;
+        return { x, y };
+      }
+
+      function drawSymbolicTriangle(cx, cy, spacing, radius, mode, alpha) {
+        // mode: 1=原始S, 2=顺时针120°, 3=逆时针120°, 4=叠罗汉2n+1
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const topPt = getSymbolOffset(0, 0, 1, spacing);
+        const blPt = getSymbolOffset(5, 0, 6, spacing);
+        const brPt = getSymbolOffset(5, 5, 6, spacing);
+        const pad = radius + 14;
+
+        // 外边框三角形
+        ctx.beginPath();
+        ctx.moveTo(cx + topPt.x, cy + topPt.y - pad);
+        ctx.lineTo(cx + blPt.x - pad * 0.9, cy + blPt.y + pad * 0.65);
+        ctx.lineTo(cx + brPt.x + pad * 0.9, cy + brPt.y + pad * 0.65);
+        ctx.closePath();
+
+        if (mode === 4) {
+          ctx.fillStyle = 'rgba(5, 150, 105, 0.08)';
+          ctx.strokeStyle = 'rgba(5, 150, 105, 0.5)';
+        } else if (mode === 1) {
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.05)';
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+        } else if (mode === 2) {
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.05)';
+          ctx.strokeStyle = 'rgba(2, 132, 199, 0.35)';
+        } else {
+          ctx.fillStyle = 'rgba(79, 70, 229, 0.05)';
+          ctx.strokeStyle = 'rgba(79, 70, 229, 0.35)';
+        }
+        ctx.lineWidth = 1.8;
+        ctx.fill();
+        ctx.stroke();
+
+        // 底部标注
+        ctx.fillStyle = mode === 4 ? '#059669' : '#1e293b';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        const titles = {
+          1: '大三角 ①：元素总和 = S（底层共 n 个 n）',
+          2: '大三角 ②：顺时针踢转 120°（总和 = S）',
+          3: '大三角 ③：逆时针踢转 120°（总和 = S）',
+          4: '三合一叠罗汉：每个位置恒等于 2n + 1（总和 = 3S）'
+        };
+        ctx.fillText(titles[mode], cx, cy + brPt.y + pad * 0.65 + 20);
+
+        // 逐行绘制节点
+        rowsMeta.forEach((row, rIdx) => {
+          const len = row.items.length;
+          row.items.forEach((cell, cIdx) => {
+            const loc = getSymbolOffset(rIdx, cIdx, len, spacing);
+            const px = cx + loc.x;
+            const py = cy + loc.y;
+
+            let label = '';
+            if (mode === 4) {
+              label = (row.type === 'dots' || cell.isEllipsis) ? (row.type === 'dots' ? '⋮' : '…') : '2n+1';
+            } else if (mode === 1) {
+              label = cell.t1;
+            } else if (mode === 2) {
+              label = cell.t2;
+            } else {
+              label = cell.t3;
+            }
+
+            if (row.type === 'dots' || cell.isEllipsis) {
+              ctx.fillStyle = '#64748b';
+              ctx.font = 'bold 14px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, px, py);
+              return;
+            }
+
+            const isRC = highlightRC && cell.isTargetRC;
+            ctx.beginPath();
+            ctx.arc(px, py, isRC ? radius + 2 : radius, 0, Math.PI * 2);
+
+            if (isRC) {
+              ctx.fillStyle = '#f59e0b';
+            } else if (mode === 4) {
+              ctx.fillStyle = '#059669';
+            } else if (mode === 1) {
+              ctx.fillStyle = rIdx === 0 ? '#60a5fa' : (rIdx === 5 ? '#1d4ed8' : '#2563eb');
+            } else if (mode === 2) {
+              ctx.fillStyle = '#0284c7';
+            } else {
+              ctx.fillStyle = '#4f46e5';
+            }
+            ctx.fill();
+
+            if (isRC) {
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = '#b45309';
+              ctx.stroke();
+            }
+
+            // 节点内符号文字（自适应字号）
+            ctx.fillStyle = '#ffffff';
+            const fontSize = label.length >= 4 ? (radius * 0.56) : (label.length >= 3 ? (radius * 0.65) : (radius * 0.78));
+            ctx.font = `bold ${Math.max(9.5, fontSize)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, px, py + 0.5);
+          });
+        });
+
+        ctx.restore();
+      }
+
+      function updateGeneralPanels() {
+        const stepNotes = {
+          0: `
+            <div style="color:var(--cobalt-primary); font-weight:700; font-size:1.05em; margin-bottom:5px;">
+              ① 构造一般 $n$ 阶符号大三角形（总和为 $S$）
+            </div>
+            顶部第 $1$ 层为 $1$，第 $2$ 层为 $2, 2$，…，第 $r$ 层为 $r$ 个 $r$，最底层（第 $n$ 层）为 $n$ 个 $n$。<br>
+            • 第 $i$ 层的数字之和恰好为 $i \\times i = i^2$，全三角之和即为 $S = \\sum_{i=1}^n i^2$。
+          `,
+          1: `
+            <div style="color:var(--cyan-tech); font-weight:700; font-size:1.05em; margin-bottom:5px;">
+              ② 右踢一脚（顺时针旋转 $120^\\circ$）
+            </div>
+            将大三角顺时针踢转 $120^\\circ$：左下角的 $n$ 翻至尖顶，原来的尖顶 $1$ 落至右下角；<br>
+            • 原第 $r$ 行第 $c$ 列（金黄色高亮圆点）旋转后填入数值 <strong>$n - c + 1$</strong>。
+          `,
+          2: `
+            <div style="color:var(--indigo-deep); font-weight:700; font-size:1.05em; margin-bottom:5px;">
+              ③ 左踢一脚（逆时针旋转 $120^\\circ$）
+            </div>
+            再将原大三角逆时针踢转 $120^\\circ$：右下角的 $n$ 翻至尖顶，原来的尖顶 $1$ 落至左下角；<br>
+            • 原第 $r$ 行第 $c$ 列（金黄色高亮圆点）旋转后填入数值 <strong>$n - r + c$</strong>。
+          `,
+          3: `
+            <div style="color:var(--emerald-valid); font-weight:700; font-size:1.05em; margin-bottom:5px;">
+              ④ 三合一叠罗汉：任意位置 $(r, c)$ 恒等于 $2n+1$！
+            </div>
+            三个大三角对应叠加：顶角 $1+n+n = 2n+1$，底角 $n+n+1 = 2n+1$；<br>
+            • 金黄色一般位置 $(r,c)$ 相加：<strong>$r + (n-c+1) + (n-r+c) = 2n+1$</strong>，$r$ 与 $c$ 完美抵消！
+          `
+        };
+
+        explainEl.innerHTML = stepNotes[genStep];
+        explainEl.style.borderLeftColor = genStep === 3 ? 'var(--emerald-valid)' : 'var(--cobalt-primary)';
+
+        derivEl.innerHTML = `
+          <div style="color:var(--cobalt-primary); font-weight:700; margin-bottom:4px;">
+            📐 平方求和公式三步闭式推导：
+          </div>
+          <strong>1. 大三角形内数字总个数 $N$：</strong><br>
+          $$N = 1 + 2 + 3 + \\dots + n = \\frac{n(n+1)}{2}$$
+          <strong>2. 三角叠加后的总和 $3S$：</strong>每个位置均为常数 $(2n+1)$，共 $N$ 个位置：<br>
+          $$3S = N \\times (2n + 1) = \\frac{n(n+1)}{2} \\cdot (2n + 1)$$
+          <strong>3. 两边同除以 $3$，证毕：</strong>$S = \\frac{n(n+1)(2n+1)}{6}$
+        `;
+
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(explainEl, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+          renderMathInElement(derivEl, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+        }
+      }
+
+      function renderGeneralCanvas() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const ease = 1 - Math.pow(1 - animProg, 3);
+
+        if (genStep === 0) {
+          drawSymbolicTriangle(W / 2, H / 2 - 4, 48, 19, 1, 1);
+        } else if (genStep === 1) {
+          drawSymbolicTriangle(W * 0.27, H / 2 - 4, 38, 15.5, 1, 1);
+          const x2 = W * 0.27 + (W * 0.46) * ease;
+          drawSymbolicTriangle(x2, H / 2 - 4, 38, 15.5, 2, ease);
+        } else if (genStep === 2) {
+          drawSymbolicTriangle(W * 0.18, H / 2 - 2, 31, 13, 1, 1);
+          drawSymbolicTriangle(W * 0.50, H / 2 - 2, 31, 13, 2, 1);
+          const x3 = W * 0.50 + (W * 0.32) * ease;
+          drawSymbolicTriangle(x3, H / 2 - 2, 31, 13, 3, ease);
+
+          ctx.fillStyle = '#2563eb';
+          ctx.font = 'bold 20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('+', W * 0.34, H / 2);
+          if (ease > 0.4) ctx.fillText('+', W * 0.66, H / 2);
+        } else if (genStep === 3) {
+          if (ease < 0.98) {
+            const x1 = W * 0.18 + (W * 0.32) * ease;
+            const x3 = W * 0.82 - (W * 0.32) * ease;
+            drawSymbolicTriangle(x1, H / 2 - 4, 34, 14, 1, 1 - ease * 0.5);
+            drawSymbolicTriangle(W * 0.50, H / 2 - 4, 34, 14, 2, 1 - ease * 0.5);
+            drawSymbolicTriangle(x3, H / 2 - 4, 34, 14, 3, 1 - ease * 0.5);
+          }
+          const mergedAlpha = ease < 0.5 ? 0 : (ease - 0.5) * 2;
+          drawSymbolicTriangle(W / 2, H / 2 - 4, 48, 19.5, 4, mergedAlpha);
+        }
+      }
+
+      window.setGenStep = function(step) {
+        genStep = step;
+        [0, 1, 2, 3].forEach(i => {
+          const btn = document.getElementById(`g-btn-step-${i}`);
+          if (btn) btn.classList.toggle('active', i === step);
+        });
+        updateGeneralPanels();
+
+        if (animId) cancelAnimationFrame(animId);
+        animProg = 0;
+        const start = performance.now();
+        function tick(now) {
+          animProg = Math.min(1, (now - start) / 520);
+          renderGeneralCanvas();
+          if (animProg < 1) animId = requestAnimationFrame(tick);
+        }
+        animId = requestAnimationFrame(tick);
+      };
+
+      window.toggleHighlightRC = function() {
+        highlightRC = !highlightRC;
+        const btn = document.getElementById('btn-toggle-rc');
+        if (btn) btn.classList.toggle('active', highlightRC);
+        renderGeneralCanvas();
+      };
+
+      updateGeneralPanels();
+      renderGeneralCanvas();
+    })();
+  </script>
+</body>
+</html>
